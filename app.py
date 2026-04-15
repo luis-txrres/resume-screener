@@ -44,7 +44,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
  
 # --- Header ---
-st.title("🧑‍💼 Resume Screening System")
+st.title("Resume Screening System")
 st.caption("Upload resumes, then search for the best candidates using natural language.")
  
 # --- Sidebar: API Keys ---
