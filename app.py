@@ -1,7 +1,7 @@
 """
 app.py - Resume Screening System Frontend (Streamlit)
 """
-
+ 
 import os
 import streamlit as st
 from backend import (
@@ -9,17 +9,15 @@ from backend import (
     get_index,
     upload_resume,
     search_resumes,
-    delete_resume,
-    list_resumes,
 )
-
+ 
 # --- Page Config ---
 st.set_page_config(
     page_title="Resume Screener",
     page_icon="🧑‍💼",
     layout="wide"
 )
-
+ 
 st.markdown("""
 <style>
     .score-high  { color: #0f6e56; font-weight: 600; font-size: 1.1rem; }
@@ -44,11 +42,11 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
-
+ 
 # --- Header ---
 st.title("🧑‍💼 Resume Screening System")
 st.caption("Upload resumes, then search for the best candidates using natural language.")
-
+ 
 # --- Sidebar: API Keys ---
 with st.sidebar:
     st.header("⚙️ Configuration")
@@ -65,7 +63,7 @@ with st.sidebar:
     st.markdown("3. View all stored resumes in the **Database** tab")
     st.markdown("---")
     st.caption("Embeddings run locally using `all-MiniLM-L6-v2`. No OpenAI key needed.")
-
+ 
 # --- Connect to Pinecone ---
 index = None
 if pinecone_key:
@@ -78,23 +76,23 @@ if pinecone_key:
 else:
     st.info("👈 Enter your Pinecone API key in the sidebar to get started.")
     st.stop()
-
+ 
 # --- Tabs ---
-tab_upload, tab_search, tab_db = st.tabs(["📤 Upload Resumes", "🔍 Search Candidates", "🗄️ Resume Database"])
-
+tab_upload, tab_search = st.tabs(["📤 Upload Resumes", "🔍 Search Candidates"])
+ 
 # =====================
 # TAB 1: UPLOAD
 # =====================
 with tab_upload:
     st.subheader("Upload Resumes")
     st.caption("Upload one or more PDF resumes. They'll be embedded and stored in Pinecone.")
-
+ 
     uploaded_files = st.file_uploader(
         "Choose PDF files",
         type="pdf",
         accept_multiple_files=True
     )
-
+ 
     if uploaded_files:
         if st.button("⬆️ Upload to Database", type="primary", use_container_width=True):
             progress = st.progress(0)
@@ -111,19 +109,19 @@ with tab_upload:
                     except Exception as e:
                         results.append(("❌", f.name, str(e)))
                 progress.progress((i + 1) / len(uploaded_files))
-
+ 
             st.markdown("---")
             st.subheader("Upload Results")
             for icon, fname, msg in results:
                 st.markdown(f"{icon} **{fname}** — {msg}")
-
+ 
 # =====================
 # TAB 2: SEARCH
 # =====================
 with tab_search:
     st.subheader("Search for Candidates")
     st.caption("Describe the ideal candidate in plain English. The system will rank resumes by relevance.")
-
+ 
     col1, col2 = st.columns([4, 1])
     with col1:
         query = st.text_input(
@@ -132,7 +130,7 @@ with tab_search:
         )
     with col2:
         top_k = st.selectbox("Top results", [3, 5, 10], index=1)
-
+ 
     example_queries = [
         "Python and machine learning",
         "Project management and Agile",
@@ -141,7 +139,7 @@ with tab_search:
         "Recent graduate in Computer Science",
     ]
     st.caption("Examples: " + " · ".join(f"`{q}`" for q in example_queries))
-
+ 
     if st.button("🔍 Search", type="primary", use_container_width=True) and query:
         with st.spinner("Searching resumes..."):
             try:
@@ -162,7 +160,7 @@ with tab_search:
                         else:
                             score_class = "score-low"
                             score_label = "Weak match"
-
+ 
                         with st.container():
                             st.markdown(f"""
                             <div class="candidate-card">
@@ -177,29 +175,5 @@ with tab_search:
                             st.text(m["preview"])
             except Exception as e:
                 st.error(f"Search failed: {e}")
+ 
 
-# =====================
-# TAB 3: DATABASE
-# =====================
-with tab_db:
-    st.subheader("Stored Resumes")
-    st.caption("All resumes currently stored in your Pinecone database.")
-
-    if st.button("🔄 Refresh List"):
-        st.rerun()
-
-    try:
-        resumes = list_resumes(index)
-        if not resumes:
-            st.info("No resumes in the database yet. Upload some in the Upload tab!")
-        else:
-            st.success(f"{len(resumes)} resume(s) in database")
-            for r in resumes:
-                with st.expander(f"👤 {r['name']} — {r['filename']}"):
-                    st.text(r["preview"])
-                    if st.button(f"🗑️ Delete {r['name']}", key=f"del_{r['filename']}"):
-                        delete_resume(index, r["filename"])
-                        st.success(f"Deleted {r['name']}")
-                        st.rerun()
-    except Exception as e:
-        st.error(f"Could not load resumes: {e}")
