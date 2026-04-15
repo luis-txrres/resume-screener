@@ -1,5 +1,5 @@
 """
-app.py - Resume Screening System Frontend (Streamlit)
+app.py - frontend for the app!!
 """
  
 import os
@@ -11,13 +11,15 @@ from backend import (
     search_resumes,
 )
  
-# --- Page Config ---
+# Page configuration 
 st.set_page_config(
     page_title="Resume Screener",
     page_icon="🧑‍💼",
     layout="wide"
 )
- 
+
+
+# css stuff 
 st.markdown("""
 <style>
     .score-high  { color: #0f6e56; font-weight: 600; font-size: 1.1rem; }
@@ -43,11 +45,11 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
  
-# --- Header ---
+# App header 
 st.title("Resume Screening System")
 st.caption("Upload resumes, then search for the best candidates using natural language.")
  
-# --- Sidebar: API Keys ---
+# Sidebar 
 with st.sidebar:
     st.header("⚙️ Configuration")
     # Auto-load from environment (Hugging Face secret), fall back to manual input
@@ -64,7 +66,7 @@ with st.sidebar:
     st.markdown("---")
     st.caption("Embeddings run locally using `all-MiniLM-L6-v2`. No OpenAI key needed.")
  
-# --- Connect to Pinecone ---
+# Connect to pinecone 
 index = None
 if pinecone_key:
     try:
@@ -77,12 +79,11 @@ else:
     st.info("👈 Enter your Pinecone API key in the sidebar to get started.")
     st.stop()
  
-# --- Tabs ---
+# 2 tabs for the app 
 tab_upload, tab_search = st.tabs(["📤 Upload Resumes", "🔍 Search Candidates"])
  
-# =====================
-# TAB 1: UPLOAD
-# =====================
+
+# TAB 1: Upload 
 with tab_upload:
     st.subheader("Upload Resumes")
     st.caption("Upload one or more PDF resumes. They'll be embedded and stored in Pinecone.")
@@ -115,9 +116,9 @@ with tab_upload:
             for icon, fname, msg in results:
                 st.markdown(f"{icon} **{fname}** — {msg}")
  
-# =====================
-# TAB 2: SEARCH
-# =====================
+
+# TAB 2: Search 
+
 with tab_search:
     st.subheader("Search for Candidates")
     st.caption("Describe the ideal candidate in plain English. The system will rank resumes by relevance.")
