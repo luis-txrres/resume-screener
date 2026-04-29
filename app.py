@@ -57,10 +57,8 @@ with st.sidebar:
     pinecone_key = os.getenv("PINECONE_API_KEY")
     st.markdown("---")
     st.markdown("**How it works:**")
-    st.markdown("1. Enter your Pinecone key above")
-    st.markdown("2. Upload resumes in the **Upload** tab")
-    st.markdown("3. Search candidates in the **Search** tab")
-    st.markdown("4. View all stored resumes in the **Database** tab")
+    st.markdown("1. Upload resumes in the **Upload** tab")
+    st.markdown("2. Search candidates in the **Search** tab")
     st.markdown("---")
     st.caption("Embeddings run locally using `all-MiniLM-L6-v2`. No OpenAI key needed.")
 
@@ -78,7 +76,7 @@ else:
     st.stop()
 
 # Tabs
-tab_upload, tab_search, tab_db = st.tabs(["Upload Resumes", " Search Candidates", " Resume Database"])
+tab_upload, tab_search, tab_db = st.tabs(["Upload Resumes", " Search Candidates"])
 
 # Tab  1: Upload
 with tab_upload:            # while tab is active 
