@@ -1,7 +1,7 @@
 """
 app.py - Resume Screening System Frontend (Streamlit)
 """
-
+import os 
 import streamlit as st      # for the frontend
 
 # import functions from the backend 
@@ -54,7 +54,7 @@ st.caption("Upload resumes, then search for the best candidates using natural la
 # Sidebar (optional but included anyway)
 with st.sidebar:
     st.header("⚙️ Configuration")
-    pinecone_key = st.text_input("Pinecone API Key", type="password", help="From app.pinecone.io")
+    pinecone_key = os.getenv("PINECONE_API_KEY")
     st.markdown("---")
     st.markdown("**How it works:**")
     st.markdown("1. Enter your Pinecone key above")
@@ -74,7 +74,7 @@ if pinecone_key:
     except Exception as e:
         st.sidebar.error(f" Connection failed: {e}")
 else:
-    st.info("Enter your Pinecone API key in the sidebar to get started.")
+    st.error("Missing PINECONE_API_KEY in environment variables.")
     st.stop()
 
 # Tabs
