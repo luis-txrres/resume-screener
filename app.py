@@ -76,7 +76,7 @@ else:
     st.stop()
 
 # Tabs
-tab_upload, tab_search, tab_db = st.tabs(["Upload Resumes", " Search Candidates"])
+tab_upload, tab_search = st.tabs(["Upload Resumes", " Search Candidates"])
 
 # Tab  1: Upload
 with tab_upload:            # while tab is active 
